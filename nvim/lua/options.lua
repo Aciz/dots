@@ -27,7 +27,7 @@ vim.o.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
 -- column marker at 80 chars
-vim.opt.colorcolumn = "80"
+vim.opt.colorcolumn = "120"
 
 -- disable netrw banner
 vim.g.netrw_banner = 0
@@ -120,4 +120,11 @@ vim.api.nvim_create_autocmd("FileType", {
 	callback = function()
 		vim.opt_local.autocomplete = false
 	end,
+})
+
+-- mdx file support
+vim.filetype.add({
+  extension = {
+    mdx = 'mdx',
+  },
 })

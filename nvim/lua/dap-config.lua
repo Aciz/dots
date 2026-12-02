@@ -1,6 +1,5 @@
 local dap = require("dap")
 local dapui = require("dapui")
-local projects = require("dap-projects")
 
 -- TODO: actually configure this
 dapui.setup({
@@ -46,82 +45,76 @@ dapui.setup({
 	wrap = true,
 })
 
--- project setup
-local function get_project()
-	local root = vim.fs.root(0, { ".git" })
-	if not root then
-		return nil
+local gdb = require("dap-gdb")
+
+-- launch configuration discovery
+local function project_root()
+	return vim.fs.root(0, { ".git", ".vscode" }) or vim.fs.root(vim.fn.getcwd(), { ".git", ".vscode" })
+end
+
+-- nvim-dap only looks for .vscode/launch.json in the working directory. fall
+-- back to the project root so the launch configuration works relative to the
+-- project even when neovim was started from a subdirectory, and resolve the
+-- workspace variables against that root
+local function substitute_workspace_vars(value, root)
+	if type(value) == "table" then
+		for key, item in pairs(value) do
+			value[key] = substitute_workspace_vars(item, root)
+		end
+	elseif type(value) == "string" then
+		return (value:gsub("%${workspaceFolderBasename}", vim.fs.basename(root)):gsub("%${workspaceFolder}", root))
 	end
 
-	for _, project in pairs(projects) do
-		if root == project.root then
-			return project
+	return value
+end
+
+dap.providers.configs["dap-root.launch.json"] = function()
+	local root = project_root()
+	if not root then
+		return {}
+	end
+
+	-- the built-in provider already handles this case, don't list twice
+	if vim.uv.fs_stat(vim.fn.getcwd() .. "/.vscode/launch.json") then
+		return {}
+	end
+
+	local path = root .. "/.vscode/launch.json"
+	if not vim.uv.fs_stat(path) then
+		return {}
+	end
+
+	local configurations = require("dap.ext.vscode").getconfigs(path)
+	for _, configuration in ipairs(configurations) do
+		for key, value in pairs(configuration) do
+			configuration[key] = substitute_workspace_vars(value, root)
 		end
 	end
 
-	return nil
+	return configurations
 end
 
--- adapter setup
-local gdb_base = {
-	type = "executable",
-	command = "gdb",
-	args = {
-		"--interpreter=dap",
-		"--eval-command",
-		"set print pretty on",
-	},
-}
-
-local configure_adapter = function(project)
-	local adapter = vim.deepcopy(gdb_base)
-
-	if project.debugger then
-		adapter.command = project.debugger
-	end
-
-	local debug_args = project.debug_args or {}
-
-	-- debug_args may be a table, or a function returning one when the args
-	-- need to be resolved at launch time (e.g. the ASAN runtime path)
-	if type(debug_args) == "function" then
-		debug_args = debug_args()
-	end
-	vim.list_extend(adapter.args, debug_args)
-	dap.adapters.gdb = adapter
-end
-
--- dap setup
-local setup_dap = function()
-	local project = get_project()
-
-	if not project then
-		return
-	end
-
-	configure_adapter(project)
-
-	dap.configurations.cpp = project.configurations
-	dap.configurations.c = project.configurations
-	dap.configurations.rust = project.configurations
+-- adapter setup: the adapter function resolves the debugger and environment
+-- (env file, env variables, ASAN runtime, ...) from the selected
+-- configuration at launch time, so it only needs to be registered once
+dap.adapters.gdb = function(callback, config)
+	callback(gdb.adapter(config))
 end
 
 -- keymaps
 vim.keymap.set("n", "<F1>", function()
 	dap.step_into()
 end, { desc = "Debug: Step into" })
+
 vim.keymap.set("n", "<F2>", function()
 	dap.step_over()
 end, { desc = "Debug: Step over" })
+
 vim.keymap.set("n", "<F3>", function()
 	dap.step_out()
 end, { desc = "Debug: Step out" })
 
 vim.keymap.set("n", "<F5>", function()
-	if dap.session() == nil then
-		setup_dap()
-	end
-
 	dap.continue()
 end, { desc = "Debug: start/continue" })
 
@@ -132,6 +125,7 @@ end, { desc = "Debug: toggle UI" })
 vim.keymap.set("n", "<leader>b", function()
 	dap.toggle_breakpoint()
 end, { desc = "Debug: Toggle [b]reakpoint" })
+
 vim.keymap.set("n", "<leader>B", function()
 	dap.set_breakpoint(vim.fn.input("Breakpoint condition: "))
 end, { desc = "Debug: Set conditional [B]reakpoint" })

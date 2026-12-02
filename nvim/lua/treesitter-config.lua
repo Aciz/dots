@@ -2,12 +2,27 @@ local treesitter = require("nvim-treesitter")
 
 local ensure_installed = {
 	-- languages
-	"cpp", "json", "toml", "xml", "yaml", "html", "css", "bash", "rust",
+	"cpp",
+	"json",
+	"toml",
+	"xml",
+	"yaml",
+	"html",
+	"css",
+	"bash",
+	"rust",
+	"astro",
+	"typescript",
+	"tsx",
+	"markdown",
+	"markdown_inline",
 	-- extras
 	"http",
 }
 
 treesitter.install(ensure_installed)
+
+vim.treesitter.language.register('markdown', 'mdx')
 
 -- setup proper syntax highlighting via treesitter
 vim.api.nvim_create_autocmd("FileType", {

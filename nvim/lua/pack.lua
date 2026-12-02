@@ -60,7 +60,7 @@ vim.pack.add({
 	gh_repo("jay-babu/mason-nvim-dap.nvim"), -- soft-dependency of nvim-dap
 	gh_repo("rcarriga/nvim-dap-ui"),
 	gh_repo("nvim-neotest/nvim-nio"), -- nvim-dap-ui dependency
-	gh_repo("theHamsta/nvim-dap-virtual-text"),
+	-- gh_repo("theHamsta/nvim-dap-virtual-text"),
 
 	-- conform
 	gh_repo("stevearc/conform.nvim"),
@@ -96,7 +96,7 @@ require("themes.tokyonight-config")
 require("themes.ayu-config")
 
 -- set colorscheme
-vim.cmd("colorscheme kanagawa")
+vim.cmd("colorscheme catppuccin")
 
 --------------------------------------------------------------------------------
 -- lualine
@@ -223,15 +223,21 @@ require("mason-nvim-dap").setup({
 	ensure_installed = {
 		"codelldb",
 	},
-	-- NOTE: passing an empty 'handlers' table enables the default setup, which
-	-- registers adapters and configurations for installed sources (codelldb
-	-- here); without it, mason-nvim-dap only installs packages
-	handlers = {},
+	-- NOTE: passing a 'handlers' table enables the setup for installed sources
+	-- (codelldb here); without it, mason-nvim-dap only installs packages
+	handlers = {
+		-- keep the adapter, but skip the two generic 'LLDB: Launch' prompt
+		-- configurations it registers for every c/cpp/rust filetype
+		codelldb = function(config)
+			config.configurations = {}
+			require("mason-nvim-dap").default_setup(config)
+		end,
+	},
 })
 
-require("nvim-dap-virtual-text").setup({
-	all_references = true,
-})
+-- require("nvim-dap-virtual-text").setup({
+-- 	all_references = true,
+-- })
 
 --------------------------------------------------------------------------------
 -- conform

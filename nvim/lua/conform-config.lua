@@ -14,6 +14,9 @@ conform.setup({
 		javascriptreact = { "prettierd" },
 		typescript = { "prettierd" },
 		typescriptreact = { "prettierd" },
+		astro = { "prettier" },
+		markdown = { "prettier" },
+		mdx = { "prettier" },
 
 		sh = { "shfmt" },
 
@@ -32,5 +35,12 @@ conform.setup({
 		--
 		-- You can use 'stop_after_first' to run the first available formatter from the list
 		-- javascript = { "prettierd", "prettier", stop_after_first = true },
+	},
+
+	formatters = {
+		prettier = {
+			command = "npx",
+			args = { "--no-install", "prettier", "--stdin-filepath", "$FILENAME" },
+		},
 	},
 })
