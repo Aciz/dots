@@ -96,7 +96,7 @@ require("themes.tokyonight-config")
 require("themes.ayu-config")
 
 -- set colorscheme
-vim.cmd("colorscheme catppuccin")
+vim.cmd("colorscheme ayu")
 
 --------------------------------------------------------------------------------
 -- lualine
