@@ -31,22 +31,25 @@ local bubbles_theme = {
 	},
 }
 
-require("lualine").setup {
+require("lualine").setup({
 	options = {
-		theme = bubbles_theme,
+		theme = "ayu",
 		component_separators = "",
-		section_separators = { left = "", right = "" },
+		-- section_separators = { left = "", right = "" },
+		section_separators = {},
 	},
 	sections = {
-		lualine_a = { { "mode", separator = { left = "" }, right_padding = 2 } },
-		lualine_b = { "branch", "diff",{ "filename", path = 1, }, },
+		-- lualine_a = { { "mode", separator = { left = "" }, right_padding = 2 } },
+		lualine_a = { { "mode", separator = {}, right_padding = 2 } },
+		lualine_b = { "branch", "diff", { "filename", path = 1 } },
 		lualine_c = {
 			"%=", --[[ add your center components here in place of this comment ]]
 		},
 		lualine_x = {},
 		lualine_y = { "diagnostics", "filetype", "progress" },
 		lualine_z = {
-			{ "location", separator = { right = "" }, left_padding = 2 },
+			-- { "location", separator = { right = "" }, left_padding = 2 },
+			{ "location", separator = {}, left_padding = 2 },
 		},
 	},
 	inactive_sections = {
@@ -59,4 +62,4 @@ require("lualine").setup {
 	},
 	tabline = {},
 	extensions = {},
-}
+})

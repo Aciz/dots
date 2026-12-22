@@ -16,6 +16,7 @@ local ensure_installed = {
 	"tsx",
 	"markdown",
 	"markdown_inline",
+	"cmake",
 	-- extras
 	"http",
 }

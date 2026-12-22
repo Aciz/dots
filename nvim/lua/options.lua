@@ -36,7 +36,7 @@ vim.g.netrw_banner = 0
 vim.api.nvim_create_autocmd("TextYankPost", {
 	desc = "Hightlight when yanking (copying) text",
 	callback = function()
-		vim.hl.on_yank()
+		vim.hl.hl_op({ higroup = "Visual", timeout = 300 })
 	end,
 })
 
@@ -124,7 +124,7 @@ vim.api.nvim_create_autocmd("FileType", {
 
 -- mdx file support
 vim.filetype.add({
-  extension = {
-    mdx = 'mdx',
-  },
+	extension = {
+		mdx = "mdx",
+	},
 })
