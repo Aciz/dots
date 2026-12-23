@@ -235,6 +235,12 @@ require("mason-nvim-dap").setup({
 	},
 })
 
+-- Windows-specific DAP setup (CodeLLDB adapter for MSVC builds).
+-- Must run after 'mason-nvim-dap' has registered the codelldb adapter.
+if vim.fn.has("win32") == 1 then
+	require("dap-win").setup()
+end
+
 -- require("nvim-dap-virtual-text").setup({
 -- 	all_references = true,
 -- })

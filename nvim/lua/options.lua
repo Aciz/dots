@@ -48,7 +48,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 vim.opt.tabstop = 2
 vim.opt.softtabstop = 2
 vim.opt.shiftwidth = 2
-vim.expandtab = true
+vim.opt.expandtab = true
 
 -- indentation/wrapping
 vim.opt.wrap = true
@@ -128,3 +128,34 @@ vim.filetype.add({
 		mdx = "mdx",
 	},
 })
+
+--------------------------------------------------------------------------------
+-- windows
+--------------------------------------------------------------------------------
+if vim.fn.has("win32") == 1 then
+	-- PowerShell 7 installed as an MSIX app exposes pwsh.exe in WindowsApps as a
+	-- 0-byte app execution alias, which nvim's executable() check rejects, and
+	-- the real package path contains spaces (which 'shell' cannot spawn).
+	-- '~/.local/pwsh7' is a junction to the MSIX package directory that gives a
+	-- space-free, spawnable path.
+	local pwsh = vim.fn.exepath("pwsh")
+	if pwsh == "" then
+		local candidate = vim.fn.expand("~/.local/pwsh7/pwsh.exe")
+		if vim.fn.executable(candidate) == 1 then
+			pwsh = candidate
+		end
+	end
+
+	if pwsh ~= "" then
+		-- use PowerShell 7 for ':!' commands and ':terminal' (see ':h shell-pwsh')
+		vim.o.shell = pwsh
+		vim.o.shellcmdflag = "-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command "
+			.. "[Console]::InputEncoding=[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new();"
+			.. "$PSDefaultParameterValues['Out-File:Encoding']='utf8';"
+			.. "$PSStyle.OutputRendering = 'PlainText';"
+		vim.o.shellpipe = "> %s 2>&1"
+		vim.o.shellquote = ""
+		vim.o.shellxquote = ""
+		vim.env.__SuppressAnsiEscapeSequences = "1"
+	end
+end
